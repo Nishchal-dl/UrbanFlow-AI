@@ -1,0 +1,10 @@
+,val,val,val,test,test,test
+,MAE,RMSE,WAPE_%,MAE,RMSE,WAPE_%
+Persistence (lag 1),23.01,37.8,23.8,21.77,34.86,23.83
+Seasonal naive (lag 168),23.3,42.88,24.1,19.25,33.69,21.07
+Historical average,21.08,37.16,21.81,18.02,30.61,19.72
+Ridge regression,16.88,30.17,17.45,15.13,26.06,16.56
+Random Forest,13.76,24.09,14.23,12.8,21.62,14.01
+Gradient-boosted trees,13.43,23.32,13.89,12.46,21.04,13.64
+LSTM (default config),12.86,22.52,13.3,12.07,20.52,13.22
+LSTM (tuned),12.41,21.12,12.83,11.77,19.61,12.89
