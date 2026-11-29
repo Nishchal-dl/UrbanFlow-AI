@@ -1,4 +1,4 @@
-# UrbanFlow live forecast dashboard
+# UrbanFlow-AI live forecast dashboard
 
 A local demo that projects hourly NYC yellow-taxi pickups for the 50 modelled zones, from the
 committed seed (`data/seed/seed.npz`, seed cutoff 2026-09-30 23:00) up to the current hour.

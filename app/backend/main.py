@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="UrbanFlow live forecast", lifespan=lifespan)
+app = FastAPI(title="UrbanFlow-AI live forecast", lifespan=lifespan)
 STATIC = Path(__file__).resolve().parents[1] / "static"
 
 
