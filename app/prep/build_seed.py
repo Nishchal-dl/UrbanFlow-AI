@@ -14,7 +14,7 @@ import numpy as np
 from app.backend import model as m
 
 ROOT = Path(__file__).resolve().parents[2]
-MONTHS = [f"2026-0{i}" for i in range(4, 10)]
+MONTHS = [f"2026-{i:02d}" for i in range(4, 10)]
 SEED_CUTOFF = "2026-09-30T23:00"
 OUT = ROOT / "data" / "seed" / "seed.npz"
 

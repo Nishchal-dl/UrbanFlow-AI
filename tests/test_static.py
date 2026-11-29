@@ -18,6 +18,13 @@ def test_dashboard_served(client):  # noqa: F811
     assert client.get("/app.js").status_code == 200
 
 
+def test_page_states_baseline_gap_and_uses_stylesheet(client):  # noqa: F811
+    html = client.get("/").text
+    assert "<style" not in html and 'href="styles.css"' in html
+    assert client.get("/styles.css").status_code == 200
+    assert 'id="baseline-note"' in html and "in-sample" in html
+
+
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_js_logic():
     r = subprocess.run(["node", "--test", str(ROOT / "tests" / "js" / "logic.test.mjs")],

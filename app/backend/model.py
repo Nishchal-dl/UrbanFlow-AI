@@ -76,7 +76,7 @@ def unscale(out: np.ndarray) -> np.ndarray:
 
 
 class LSTMForecaster(nn.Module):  # copied verbatim from the notebook: state_dict keys must match
-    def __init__(s, n_feat=9, n_ctx=9, n_zones=50, hidden=128, layers=3, dropout=0.0, emb=8):
+    def __init__(s, n_feat=9, n_ctx=9, n_zones=len(ZONES), hidden=128, layers=3, dropout=0.0, emb=8):
         super().__init__()
         s.zone_emb = nn.Embedding(n_zones, emb)
         s.lstm = nn.LSTM(n_feat, hidden, num_layers=layers, batch_first=True,

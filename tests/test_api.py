@@ -84,3 +84,25 @@ def test_hotspots_projection_after_cutoff(client):
 
 def test_static_root_served(client):
     assert client.get("/").status_code == 200
+
+
+def test_hotspots_first_week_is_empty_list(client):
+    r = client.get("/api/hotspots", params={"hour": "2026-04-02T10:00"})
+    assert r.status_code == 200 and r.json() == []
+
+
+def test_zone_lookup_covers_model_zones_with_borough():
+    from app.backend import zones as zn
+    assert set(zn.ZONES) == set(m.ZONES)
+    assert zn.info(132)["borough"] == "Queens" and zn.info(161)["borough"] == "Manhattan"
+    with pytest.raises(KeyError):
+        zn.info(9999)
+
+
+def test_seed_zone_mismatch_fails_loudly(tmp_path):
+    z = dict(np.load(pj.SEED_PATH))
+    z["zone_ids"] = z["zone_ids"][::-1]
+    p = tmp_path / "bad.npz"
+    np.savez(p, **z)
+    with pytest.raises(SystemExit, match="zone"):
+        pj.load_seed(p)

@@ -31,14 +31,22 @@ const markers = {
   },
 };
 
+// Start the projection line at the cutoff actual so it joins the actual line without a gap.
+function joinedProjection() {
+  const p = S.series.projection.slice();
+  const i = Logic.indexOfHour(S.series.hours, S.meta.seed_cutoff);
+  if (i >= 0) p[i] = S.series.actual[i];
+  return p;
+}
+
 function datasets() {
   const d = [
     { label: "actual", data: S.series.actual, borderColor: "#1f2328" },
     { label: "forecast", data: S.series.forecast, borderColor: "#2563eb" },
-    { label: "projection", data: S.series.projection, borderColor: "#d97706" },
+    { label: "projection", data: joinedProjection(), borderColor: "#d97706" },
   ];
   if ($("baseline").checked && S.baseline)
-    d.push({ label: "hist. avg Apr–Sep 2026", data: S.baseline, borderColor: "#8c959f", borderDash: [5, 4] });
+    d.push({ label: "Baseline (avg Apr–Sep 2026)", data: S.baseline, borderColor: "#8c959f", borderDash: [5, 4] });
   return d.map((x) => ({ ...x, pointRadius: 0, borderWidth: 1.5, spanGaps: false }));
 }
 
@@ -79,8 +87,9 @@ async function select(i) {
   try {
     const rows = await getJSON(`/api/hotspots?hour=${encodeURIComponent(t)}&n=10`);
     if (req !== hotspotReq) return;
+    if (!rows.length) { $("hotspots").innerHTML = `<tr><td colspan="4">No forecast for this hour (the seed's first week has no t-168 history).</td></tr>`; return; }
     $("hotspots").innerHTML = rows.map((r, k) =>
-      `<tr><td>${k + 1}</td><td>${r.zone_name} <span style="color:#656d76">${r.borough}</span></td>` +
+      `<tr><td>${k + 1}</td><td>${r.zone_name} <span class="muted">${r.borough}</span></td>` +
       `<td class="num">${r.value.toFixed(1)}</td><td><span class="badge ${r.kind}">${r.kind}</span></td></tr>`).join("");
   } catch (e) {
     if (req === hotspotReq) $("hotspots").innerHTML = `<tr><td colspan="4">${e.message}</td></tr>`;

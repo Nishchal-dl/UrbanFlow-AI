@@ -1,24 +1,61 @@
-"""TLC taxi zone names and boroughs for the 50 modelled zones (from taxi_zone_lookup.csv)."""
-QUEENS = {132, 138, 70}
-NAMES = {
-    132: "JFK Airport", 161: "Midtown Center", 237: "Upper East Side South",
-    236: "Upper East Side North", 230: "Times Sq/Theatre District", 162: "Midtown East",
-    186: "Penn Station/Madison Sq West", 142: "Lincoln Square East", 138: "LaGuardia Airport",
-    170: "Murray Hill", 163: "Midtown North", 234: "Union Sq", 68: "East Chelsea",
-    239: "Upper West Side South", 48: "Clinton East", 79: "East Village", 249: "West Village",
-    164: "Midtown South", 141: "Lenox Hill West", 107: "Gramercy", 140: "Lenox Hill East",
-    238: "Upper West Side North", 263: "Yorkville West", 246: "West Chelsea/Hudson Yards",
-    229: "Sutton Place/Turtle Bay North", 90: "Flatiron", 100: "Garment District",
-    114: "Greenwich Village South", 43: "Central Park", 113: "Greenwich Village North",
-    231: "TriBeCa/Civic Center", 262: "Yorkville East", 148: "Lower East Side",
-    233: "UN/Turtle Bay South", 143: "Lincoln Square West", 144: "Little Italy/NoLiTa",
-    137: "Kips Bay", 158: "Meatpacking/West Village West", 211: "SoHo", 151: "Manhattan Valley",
-    75: "East Harlem South", 50: "Clinton West", 87: "Financial District North",
-    13: "Battery Park City", 261: "World Trade Center", 166: "Morningside Heights",
-    125: "Hudson Sq", 41: "Central Harlem", 70: "East Elmhurst", 88: "Financial District South",
+"""TLC taxi zone names and boroughs for the modeled zones (from taxi_zone_lookup.csv)."""
+
+# id -> (name, borough)
+ZONES: dict[int, tuple[str, str]] = {
+    132: ("JFK Airport", "Queens"),
+    161: ("Midtown Center", "Manhattan"),
+    237: ("Upper East Side South", "Manhattan"),
+    236: ("Upper East Side North", "Manhattan"),
+    230: ("Times Sq/Theatre District", "Manhattan"),
+    162: ("Midtown East", "Manhattan"),
+    186: ("Penn Station/Madison Sq West", "Manhattan"),
+    142: ("Lincoln Square East", "Manhattan"),
+    138: ("LaGuardia Airport", "Queens"),
+    170: ("Murray Hill", "Manhattan"),
+    163: ("Midtown North", "Manhattan"),
+    234: ("Union Sq", "Manhattan"),
+    68: ("East Chelsea", "Manhattan"),
+    239: ("Upper West Side South", "Manhattan"),
+    48: ("Clinton East", "Manhattan"),
+    79: ("East Village", "Manhattan"),
+    249: ("West Village", "Manhattan"),
+    164: ("Midtown South", "Manhattan"),
+    141: ("Lenox Hill West", "Manhattan"),
+    107: ("Gramercy", "Manhattan"),
+    140: ("Lenox Hill East", "Manhattan"),
+    238: ("Upper West Side North", "Manhattan"),
+    263: ("Yorkville West", "Manhattan"),
+    246: ("West Chelsea/Hudson Yards", "Manhattan"),
+    229: ("Sutton Place/Turtle Bay North", "Manhattan"),
+    90: ("Flatiron", "Manhattan"),
+    100: ("Garment District", "Manhattan"),
+    114: ("Greenwich Village South", "Manhattan"),
+    43: ("Central Park", "Manhattan"),
+    113: ("Greenwich Village North", "Manhattan"),
+    231: ("TriBeCa/Civic Center", "Manhattan"),
+    262: ("Yorkville East", "Manhattan"),
+    148: ("Lower East Side", "Manhattan"),
+    233: ("UN/Turtle Bay South", "Manhattan"),
+    143: ("Lincoln Square West", "Manhattan"),
+    144: ("Little Italy/NoLiTa", "Manhattan"),
+    137: ("Kips Bay", "Manhattan"),
+    158: ("Meatpacking/West Village West", "Manhattan"),
+    211: ("SoHo", "Manhattan"),
+    151: ("Manhattan Valley", "Manhattan"),
+    75: ("East Harlem South", "Manhattan"),
+    50: ("Clinton West", "Manhattan"),
+    87: ("Financial District North", "Manhattan"),
+    13: ("Battery Park City", "Manhattan"),
+    261: ("World Trade Center", "Manhattan"),
+    166: ("Morningside Heights", "Manhattan"),
+    125: ("Hudson Sq", "Manhattan"),
+    41: ("Central Harlem", "Manhattan"),
+    70: ("East Elmhurst", "Queens"),
+    88: ("Financial District South", "Manhattan"),
 }
 
 
 def info(zone_id: int) -> dict:
-    return {"id": zone_id, "name": NAMES.get(zone_id, f"Zone {zone_id}"),
-            "borough": "Queens" if zone_id in QUEENS else "Manhattan"}
+    """Name and borough for a modeled zone; KeyError for any other id."""
+    name, borough = ZONES[zone_id]
+    return {"id": zone_id, "name": name, "borough": borough}

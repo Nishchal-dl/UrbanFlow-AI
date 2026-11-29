@@ -19,6 +19,7 @@ from app.backend import model as m
 log = logging.getLogger(__name__)
 SEED_PATH = Path(__file__).resolve().parents[2] / "data" / "seed" / "seed.npz"
 TRUST_HORIZON_HOURS = 48
+TZ = "America/New_York"
 
 
 @dataclass
@@ -37,6 +38,9 @@ def load_seed(path: Path | str = SEED_PATH) -> Seed:
         raise SystemExit(f"Seed file not found: {path} (seed.npz). Rebuild it with "
                          "`uv run python -m app.prep.build_seed` (needs data/raw/ parquet files).")
     z = np.load(path)
+    if list(z["zone_ids"]) != m.ZONES:
+        raise SystemExit(f"Seed zone_ids in {path} do not match the model config zones; "
+                         "rebuild it with `uv run python -m app.prep.build_seed`.")
     return Seed(pd.DatetimeIndex(pd.to_datetime(z["hours"])), z["actual"], z["forecast"],
                 z["baseline"], z["zone_ids"], json.loads(str(z["meta"])))
 

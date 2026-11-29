@@ -26,7 +26,7 @@ logging.getLogger(pj.__name__).setLevel(logging.INFO)
 
 def now() -> pd.Timestamp:
     """Naive NYC local wall-clock time."""
-    return pd.Timestamp.now(tz="America/New_York").tz_localize(None)
+    return pd.Timestamp.now(tz=pj.TZ).tz_localize(None)
 
 
 async def _hourly(projector: pj.Projector) -> None:
@@ -64,13 +64,13 @@ def _list(a: np.ndarray) -> list:
 
 
 def _zone_index(zone: str) -> int | None:
-    """Column index for a zone id, or None for 'all'; 404 if unknown or unmodelled."""
+    """Column index for a zone id, or None for 'all'; 404 if unknown or unmodeled."""
     if zone == "all":
         return None
     try:
         return m.ZONES.index(int(zone))
     except ValueError:
-        raise HTTPException(404, f"Unknown or unmodelled zone: {zone}") from None
+        raise HTTPException(404, f"Unknown or unmodeled zone: {zone}") from None
 
 
 def _pick(a: np.ndarray, col: int | None) -> np.ndarray:
@@ -81,14 +81,18 @@ def _pick(a: np.ndarray, col: int | None) -> np.ndarray:
     return out
 
 
+def _state(request: Request) -> tuple[pj.Seed, pj.Projector]:
+    return request.app.state.seed, request.app.state.projector
+
+
 def _window(request: Request) -> pd.DatetimeIndex:
-    seed, proj = request.app.state.seed, request.app.state.projector
+    seed, proj = _state(request)
     return seed.hours.append(proj.hours)
 
 
 @app.get("/api/meta")
 def meta(request: Request):
-    seed, proj = request.app.state.seed, request.app.state.projector
+    seed, proj = _state(request)
     return {
         "seed_cutoff": _iso(seed.hours[-1]),
         "trust_horizon_hours": pj.TRUST_HORIZON_HOURS,
@@ -99,14 +103,14 @@ def meta(request: Request):
         "projection_end": _iso(proj.end),
         "zones": [zn.info(z) for z in m.ZONES],
         "server_time": _iso(now()),
-        "timezone": "America/New_York",
+        "timezone": pj.TZ,
     }
 
 
 @app.get("/api/series")
 def series(request: Request, zone: str = "all"):
     col = _zone_index(zone)
-    seed, proj = request.app.state.seed, request.app.state.projector
+    seed, proj = _state(request)
     H, P = len(seed.hours), len(proj.hours)
     pad = np.full(P, np.nan)
     return {
@@ -127,8 +131,8 @@ def baseline(request: Request, zone: str = "all"):
 
 
 @app.get("/api/hotspots")
-def hotspots(request: Request, hour: datetime, n: int = Query(10, ge=1, le=50)):
-    seed, proj = request.app.state.seed, request.app.state.projector
+def hotspots(request: Request, hour: datetime, n: int = Query(10, ge=1, le=len(m.ZONES))):
+    seed, proj = _state(request)
     t1 = pd.Timestamp(hour).floor("h") + pd.Timedelta(hours=1)
     if t1 <= seed.hours[-1] and t1 >= seed.hours[0]:
         i = seed.hours.get_loc(t1)
@@ -138,7 +142,7 @@ def hotspots(request: Request, hour: datetime, n: int = Query(10, ge=1, le=50)):
     else:
         raise HTTPException(404, f"Hour outside the window: {hour.isoformat()}")
     if np.isnan(values).all():
-        raise HTTPException(404, f"No forecast for {_iso(t1)} (first week has no history)")
+        return []  # first week of the seed: no t-168 history, so no forecast
     rows = []
     for j in np.argsort(-np.nan_to_num(values, nan=-np.inf))[:n]:
         z = zn.info(m.ZONES[j])

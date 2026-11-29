@@ -12,7 +12,7 @@ From the repo root (needs [uv](https://docs.astral.sh/uv/) and Python >= 3.11):
 3. Open <http://localhost:8000>
 
 After `uv sync` the backend needs no network access: the model and seed are local. The page
-loads Chart.js from cdn.jsdelivr.net, so the browser needs it (or a cached copy). Startup projects roughly 1,400 hours from the seed cutoff, which takes a few seconds.
+loads Chart.js from cdn.jsdelivr.net, so the browser needs it (or a cached copy). Startup projects roughly 1,400 hours from the seed cutoff, which takes about 30-60 s on first launch.
 If port 8000 is busy, pass another `--port`.
 
 Tests: `uv run pytest` (add `-m "not slow"` to skip the ~1 min back-test).
