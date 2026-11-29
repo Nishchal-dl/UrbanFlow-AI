@@ -9,6 +9,11 @@ test("trust note: forecast when T+1 is at or before the seed cutoff", () => {
   const n = L.trustNote("2026-09-30T22:00:00", meta);
   assert.equal(n.kind, "forecast"); assert.equal(n.warn, false);
 });
+test("trust note: no forecast when the seed has none for T+1 (first week)", () => {
+  const n = L.trustNote("2026-04-04T13:00:00", meta, false);
+  assert.equal(n.kind, "none"); assert.equal(n.warn, false);
+  assert.match(n.text, /no forecast/i);
+});
 test("trust note: projection within horizon", () => {
   const n = L.trustNote("2026-10-02T22:00:00", meta); // T+1 = cutoff + 48h
   assert.equal(n.kind, "within"); assert.equal(n.warn, false);

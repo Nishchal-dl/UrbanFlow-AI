@@ -13,11 +13,16 @@ const markers = {
     const { ctx, chartArea: a, scales: { x } } = chart;
     const hrs = S.series.hours;
     const px = (s) => { const i = Logic.indexOfHour(hrs, s); return i < 0 ? null : x.getPixelForValue(i); };
-    const line = (xp, color, dash, label) => {
+    // Each marker labels its own row so labels never overlap when markers coincide.
+    const line = (xp, color, dash, label, row) => {
       if (xp == null || xp < a.left || xp > a.right) return;
       ctx.save(); ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(xp, a.top); ctx.lineTo(xp, a.bottom); ctx.stroke();
-      ctx.setLineDash([]); ctx.fillStyle = color; ctx.font = "11px system-ui"; ctx.fillText(label, xp + 3, a.top + 11);
+      ctx.setLineDash([]); ctx.font = "11px system-ui";
+      const w = ctx.measureText(label).width, y = a.top + 11 + row * 14;
+      const lx = xp + 3 + w > a.right ? xp - 3 - w : xp + 3; // flip left near the right edge
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(lx - 1, y - 10, w + 2, 13);
+      ctx.fillStyle = color; ctx.fillText(label, lx, y);
       ctx.restore();
     };
     const hz = px(Logic.plusHours(S.meta.seed_cutoff, S.meta.trust_horizon_hours));
@@ -25,9 +30,9 @@ const markers = {
       ctx.save(); ctx.fillStyle = "rgba(217,119,6,0.08)";
       const l = Math.max(hz, a.left); ctx.fillRect(l, a.top, a.right - l, a.bottom - a.top); ctx.restore();
     }
-    line(px(S.meta.seed_cutoff), "#1f2328", [], "seed cutoff");
-    line(hz, "#d97706", [5, 4], "trust horizon");
-    line(x.getPixelForValue(S.sel), "#7c3aed", [2, 2], "selected");
+    line(px(S.meta.seed_cutoff), "#1f2328", [], "seed cutoff", 0);
+    line(hz, "#d97706", [5, 4], "trust horizon", 1);
+    line(x.getPixelForValue(S.sel), "#7c3aed", [2, 2], "selected", 2);
   },
 };
 
@@ -79,7 +84,7 @@ async function select(i) {
   $("slider").value = S.sel;
   const t = hrs[S.sel];
   $("caption").textContent = `Selected hour ${fmt(t)} → forecast for T+1 (${fmt(Logic.plusHours(t, 1))})`;
-  const note = Logic.trustNote(t, S.meta);
+  const note = Logic.trustNote(t, S.meta, S.series.forecast[S.sel + 1] != null);
   $("trust").textContent = note.text;
   $("trust").className = note.warn ? "warn" : "";
   render();

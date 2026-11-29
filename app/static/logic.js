@@ -12,11 +12,15 @@
 
   function indexOfHour(hours, s) { return hours.indexOf(s); }
 
-  // Trust note for the forecast of T+1 given a selected hour T.
-  function trustNote(selected, meta) {
+  // Trust note for the forecast of T+1 given a selected hour T. `hasForecast` is false
+  // for seed hours with no one-step forecast (the first week lacks t-168 history).
+  function trustNote(selected, meta, hasForecast = true) {
     const t1 = ms(selected) + HOUR, cut = ms(meta.seed_cutoff);
     const horizon = cut + meta.trust_horizon_hours * HOUR;
     const label = iso(t1).replace("T", " ").slice(0, 16);
+    if (t1 <= cut && !hasForecast)
+      return { kind: "none", warn: false,
+               text: `${label}: no forecast for this hour (the seed's first week has no t-168 history).` };
     if (t1 <= cut)
       return { kind: "forecast", warn: false,
                text: `${label}: model forecast from real observed history.` };
