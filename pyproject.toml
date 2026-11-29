@@ -5,7 +5,10 @@ requires-python = ">=3.11"
 dependencies = ["fastapi", "uvicorn", "torch", "numpy", "pandas", "pyarrow", "holidays"]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest",
+]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu" }]
@@ -18,3 +21,4 @@ explicit = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: long back-test (~1 min)"]
