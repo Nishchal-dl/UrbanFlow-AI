@@ -1,0 +1,75 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrbanFlow-AI live forecast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="logo">UrbanFlow-AI</span><span class="tag">Taxi pickup forecast, New York City</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="filters" aria-label="Filters">
+    <div>
+      <h1 id="zone-title">All 50 modeled zones</h1>
+      <p class="muted" id="subtitle">Pickups per hour.</p>
+    </div>
+    <div class="controls">
+      <label class="field">Zone
+        <select id="zone"><option value="all">All 50 modeled zones (sum)</option></select>
+      </label>
+      <div class="field"><span id="win-label">Window</span>
+        <div class="seg" id="ranges" role="group" aria-labelledby="win-label">
+          <button type="button" data-h="48" class="on" aria-pressed="true">48h</button><button type="button" data-h="336" aria-pressed="false">14d</button><button type="button" data-h="1440" aria-pressed="false">60d</button><button type="button" data-h="0" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="baseline"> Baseline</label>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Key figures" id="kpis">
+    <div class="kpi"><div class="k-label" id="k1l">Next hour</div><div class="k-val" id="k1v">&mdash;</div><div class="k-sub" id="k1s"></div></div>
+    <div class="kpi"><div class="k-label" id="k2l">Last observed</div><div class="k-val" id="k2v">&mdash;</div><div class="k-sub" id="k2s"></div></div>
+    <div class="kpi"><div class="k-label">Forecast error, last 30 h</div><div class="k-val" id="k3v">&mdash;</div><div class="k-sub" id="k3s"></div></div>
+    <div class="kpi"><div class="k-label">Into the trust horizon</div><div class="k-val" id="k4v">&mdash;</div><div class="k-sub" id="k4s"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card chart-card" aria-label="Demand chart">
+      <div class="card-head">
+        <h2 id="chart-title">Pickups per hour</h2>
+        <div class="legend">
+          <span><i style="background:#13294B"></i>Actual</span>
+          <span><i style="background:#0E7C7B"></i>Forecast</span>
+          <span><i style="background:#B45309"></i>Projection</span>
+          <span id="legend-base" hidden><i class="dotted"></i>Baseline</span>
+        </div>
+      </div>
+      <div class="readout mono" id="caption"></div>
+      <div id="chartbox"><canvas id="chart"></canvas></div>
+      <label class="slider-row">Hour <input type="range" id="slider" min="0" max="0" value="0"></label>
+      <div id="trust"></div>
+      <p class="note" id="baseline-note">* Baseline is the zone &times; weekday &times; hour mean of Apr&ndash;Sep 2026 actuals, so it is in-sample for the charted period. The notebook's training-month baseline (2024-01 to 2025-09) was not saved and is not shown.</p>
+    </section>
+
+    <section class="card hot-card" aria-label="Hotspots">
+      <div class="hot-head"><h2>Busiest next hour</h2><span class="mono amber" id="hot-when"></span></div>
+      <ol class="hot" id="hotspots"></ol>
+      <p class="note">Pickups expected in the hour after the selected time.</p>
+    </section>
+  </div>
+
+  <footer class="mono" id="status" hidden></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
